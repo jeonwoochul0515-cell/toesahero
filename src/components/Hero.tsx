@@ -18,8 +18,9 @@ const variants: Record<
     eyebrow: "법률사무소 청송law · 변호사 직접 운영",
     h1a: "퇴사, 혼자",
     h1b: "결정하지 마세요",
-    h1c: "변호사가 옆에서 같이 갑니다",
-    sub: "10년간 1,000건. 겁내지 않아도 되는 이유를\n차근차근 알려드릴게요. 퇴사 통보부터 임금체불·부당해고까지 대신 다툽니다.",
+    // 2026-11-29 구글 2단계: H1·첫 문단에 실제 검색어(퇴사대행·퇴직대행·퇴사대행 서비스)와 두 줄 답
+    h1c: "변호사가 직접 하는 퇴사대행",
+    sub: "퇴사대행(퇴직대행) 서비스는 회사에 퇴사 의사를 대신 전하고 그 뒤 연락을 받아 주는 일입니다.\n퇴사히어로는 김창희 변호사가 대리인으로 통보부터 임금체불·퇴직금·부당해고 대응까지 맡습니다.",
   },
   soft: {
     eyebrow: "법률사무소 청송law · 변호사 직접 운영",
@@ -108,12 +109,13 @@ export function Hero({ heroCopy = "boss", openChat }: Props) {
             <h1 className="h1">
               <span className="h1-line">
                 <BlurText text={v.h1a} />
-              </span>
+              </span>{" "}
+              {/* 줄 사이 공백 — 검색엔진이 읽는 H1 글자가 "혼자결정하지"처럼 붙지 않게(화면은 줄마다 블록이라 그대로) */}
               <span className="h1-line h1-highlight">
                 <span className="h1-mark">
                   <BlurText text={v.h1b} delay={350} />
                 </span>
-              </span>
+              </span>{" "}
               <span className="h1-line">
                 <BlurText text={v.h1c} delay={650} step={90} />
               </span>

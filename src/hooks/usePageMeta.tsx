@@ -99,7 +99,12 @@ export const articleJsonLd = (params: {
   datePublished: params.datePublished,
   dateModified: params.dateModified ?? params.datePublished,
   image: params.image ?? DEFAULT_OG_IMAGE,
-  author: {
+  // 검토 전 글은 “자료 정리 법률사무소 청송law” — 사람이 아니라 사무소를 작성자로 적는다(aio §9-4)
+  author: params.author.includes("법률사무소") ? {
+    "@type": "Organization",
+    name: "법률사무소 청송law",
+    url: "https://chang-hee.kim",
+  } : {
     "@type": "Person",
     name: params.author,
     jobTitle: "변호사",

@@ -1,13 +1,28 @@
 // 상담·결제 직전 흔한 망설임을 해소하는 우려 해소 섹션 — 홈 줄이기(2026-09-25)로 손배 협박·회사 연락·비용 3가지만
+// 2026-11-29 구글 2단계: 검색어(퇴사대행 서비스·퇴직대행) 질문 2개와 관련 글 링크·고친 날을 더했다. 민법 제660조는 korean-law로 확인.
+import { Link } from "react-router-dom";
 import { Icon, type IconName } from "./Icon";
 
 type Item = {
   icon: IconName;
   q: string;
   a: string;
+  link?: { to: string; label: string };
 };
 
 const items: Item[] = [
+  {
+    icon: "help",
+    q: "퇴사대행(퇴직대행) 서비스는 무엇을 해 주나요?",
+    a: "회사에 퇴사 의사를 대신 전하고, 그 뒤 회사에서 오는 연락을 대신 받는 서비스입니다. 퇴사히어로는 김창희 변호사가 대리인으로 사무소 명의 통보를 보내고, 밀린 임금·퇴직금·연차수당이 있으면 고르신 절차에 따라 청구까지 이어서 맡습니다.",
+    link: { to: "/blog/resignation-agency-legality", label: "퇴사대행 불법 아닌가요? 변호사 퇴사대행의 적법성" },
+  },
+  {
+    icon: "scale",
+    q: "회사가 사직서를 안 받아 주면 그만둘 수 없나요?",
+    a: "회사의 승인이 없어도 퇴사 의사가 회사에 도달하면 일정 기간이 지나 효력이 생깁니다. 기간을 정하지 않은 고용이면 통고를 받은 날부터 1개월, 월급처럼 기간으로 보수를 정했으면 통고를 받은 당기 후의 한 기간이 지나야 합니다(민법 제660조). 계약 기간을 정한 경우 등은 달라질 수 있어 계약서를 봐야 정확합니다.",
+    link: { to: "/blog/employer-refuses-resignation", label: "사장님이 사직서를 안 받아줍니다 — 그래도 퇴사할 수 있나요?" },
+  },
   {
     icon: "help",
     q: "통보한 뒤에도 회사가 계속 연락하면 어떡하죠?",
@@ -49,9 +64,22 @@ export function Assurance() {
               </div>
               <h3 className="assure-q">{it.q}</h3>
               <p className="assure-a">{it.a}</p>
+              {it.link && (
+                <p className="assure-a" style={{ marginTop: 8 }}>
+                  <Link to={it.link.to}>→ {it.link.label}</Link>
+                </p>
+              )}
             </div>
           ))}
         </div>
+
+        <p className="assure-a reveal" style={{ textAlign: "center", marginTop: 24 }}>
+          퇴사 전에 남은 연차가 걱정되면{" "}
+          <Link to="/blog/annual-leave-refusal-before-resignation">퇴사 연차 소진 거부, 회사가 막으면 남은 연차는 어떻게 되나요</Link>
+          {" · "}더 많은 질문은 <Link to="/faq">자주 묻는 질문</Link>
+          <br />
+          이 안내 고친 날: 2026년 11월 29일
+        </p>
       </div>
     </section>
   );

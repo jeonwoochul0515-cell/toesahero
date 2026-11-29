@@ -42,8 +42,24 @@ export function BlogPost() {
   const { slug } = useParams();
   // 빌드타임 정적 글로 초기화 → 프리렌더 시 본문·메타·JSON-LD 가 HTML 에 직렬화된다.
   const prerendered = PRERENDERED_POSTS.find((p) => p.slug === slug) ?? null;
-  const [post, setPost] = useState<PostDoc | null>(prerendered);
+  const [livePost, setPost] = useState<PostDoc | null>(prerendered);
   const [loaded, setLoaded] = useState(prerendered != null);
+
+  // 검색 결과·화면 글을 글별로 덮어쓴다(Firestore 글은 그대로) — src/lib/postSeo.ts
+  const seoOverride = livePost ? POST_SEO_OVERRIDES[livePost.slug] : undefined;
+  const post: PostDoc | null =
+    livePost && seoOverride
+      ? {
+          ...livePost,
+          title: seoOverride.h1 ?? livePost.title,
+          excerpt: seoOverride.excerpt ?? livePost.excerpt,
+          body: seoOverride.body ?? livePost.body,
+          author: seoOverride.author ?? livePost.author,
+          updatedAt: seoOverride.updatedAt
+            ? { seconds: Math.floor(new Date(seoOverride.updatedAt).getTime() / 1000), nanoseconds: 0 }
+            : livePost.updatedAt,
+        }
+      : livePost;
 
   const isoDate = post?.publishedAt
     ? new Date(post.publishedAt.seconds * 1000).toISOString()
@@ -51,9 +67,6 @@ export function BlogPost() {
   const updatedIso = post?.updatedAt
     ? new Date(post.updatedAt.seconds * 1000).toISOString()
     : isoDate;
-
-  // 검색 결과에만 보이는 제목·설명을 글별로 덮어쓴다(화면 제목 H1은 그대로) — src/lib/postSeo.ts
-  const seoOverride = post ? POST_SEO_OVERRIDES[post.slug] : undefined;
 
   const seo = usePageMeta({
     title: seoOverride?.title ?? post?.title ?? "법률 칼럼",
