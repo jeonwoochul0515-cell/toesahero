@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { fetchPublishedPosts, type PostDoc } from "../firebase";
 import { PRERENDERED_POSTS } from "../generated/posts";
 import { usePageMeta, breadcrumbJsonLd } from "../hooks/usePageMeta";
+import { applyPostOverride } from "../lib/postSeo";
 
 function fmtDate(ts: PostDoc["publishedAt"]): string {
   if (!ts) return "";
@@ -20,8 +21,9 @@ export function BlogList() {
 
   const seo = usePageMeta({
     title: "퇴사대행 법률 칼럼 — 노동법·퇴직금 정보",
+    // 2026-11-29: 검토 기록이 없는 글이 있어 “김창희 변호사가 직접 쓰는”을 사실대로 바꿨다(글별 작성자 표기는 카드에)
     description:
-      "법률사무소 청송law 김창희 변호사가 직접 쓰는 노동법·퇴사 절차·퇴직금 칼럼. 변협 광고규정을 따르는 일반 정보 제공 콘텐츠입니다.",
+      "법률사무소 청송law가 정리한 노동법·퇴사 절차·퇴직금 칼럼. 변협 광고규정을 따르는 일반 정보 제공 콘텐츠입니다.",
     canonical: "/blog",
     keywords: [
       "법률 칼럼",
@@ -64,7 +66,7 @@ export function BlogList() {
         <Link to="/" className="my-back">← 홈으로</Link>
         <h1 className="page-static-title">법률 칼럼</h1>
         <p className="page-static-sub">
-          김창희 변호사가 직접 작성하는 노동법·퇴사 관련 법률 정보
+          법률사무소 청송law가 정리한 노동법·퇴사 관련 법률 정보
         </p>
       </header>
 
@@ -78,7 +80,8 @@ export function BlogList() {
           </div>
         ) : (
           <div className="blog-grid">
-            {posts.map((p) => (
+            {/* 칼럼 글 화면과 같은 덮어쓰기(제목·요약·태그·작성자) — src/lib/postSeo.ts */}
+            {posts.map(applyPostOverride).map((p) => (
               <Link
                 key={p.id}
                 to={`/blog/${p.slug}`}

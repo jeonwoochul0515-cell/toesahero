@@ -3,6 +3,9 @@
 //
 // Firestore에서 status='published' 인 posts를 publishedAt 역순으로 가져와 RSS XML 생성.
 // Firestore REST API 사용 (Pages Functions는 Node 모듈 제한, 가벼운 fetch 호출이 안전).
+// 칼럼별 덮어쓰기(_postOverrides.ts, 빌드 때 자동 생성)가 있으면 화면과 같은 제목·요약·본문·태그·작성자를 낸다.
+
+import { POST_OVERRIDES } from "./_postOverrides";
 
 interface Env {
   // Firestore REST API는 인증 없이 보안 규칙 통과되는 read 접근만 허용
@@ -122,11 +125,12 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     if (!doc?.fields) continue;
     const f = doc.fields;
     const slug = getString(f.slug);
-    const title = getString(f.title);
-    const excerpt = getString(f.excerpt);
-    const body = getString(f.body);
-    const author = getString(f.author) || "김창희 변호사";
-    const tags = getStringArray(f.tags);
+    const o = POST_OVERRIDES[slug] ?? {};
+    const title = o.title ?? getString(f.title);
+    const excerpt = o.excerpt ?? getString(f.excerpt);
+    const body = o.body ?? getString(f.body);
+    const author = o.author ?? (getString(f.author) || "김창희 변호사");
+    const tags = o.tags ?? getStringArray(f.tags);
     const publishedAt = getTimestamp(f.publishedAt);
     if (!slug || !title) continue;
 

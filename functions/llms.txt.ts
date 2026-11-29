@@ -1,6 +1,9 @@
 // Cloudflare Pages Function: GET /llms.txt
 // AI 답변엔진(LLM)이 사이트를 이해·인용하기 쉽도록 하는 마크다운 인덱스(GEO 표준 관행).
 // 서비스 정의 + 핵심 페이지 + 대표 FAQ(변협 규정 준수, 할인/보장 표현 없음) + 최신 블로그 글(Firestore).
+// 칼럼별 덮어쓰기(_postOverrides.ts, 빌드 때 자동 생성)가 있으면 화면과 같은 제목·요약을 낸다.
+
+import { POST_OVERRIDES } from "./_postOverrides";
 
 interface Env {
   FIREBASE_PROJECT_ID?: string;
@@ -72,8 +75,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
           const f = row.document?.fields;
           if (!f) return "";
           const slug = f.slug?.stringValue;
-          const title = f.title?.stringValue;
-          const excerpt = f.excerpt?.stringValue ?? "";
+          const o = (slug && POST_OVERRIDES[slug]) || {};
+          const title = o.title ?? f.title?.stringValue;
+          const excerpt = o.excerpt ?? f.excerpt?.stringValue ?? "";
           if (!slug || !title) return "";
           return `- [${title}](${SITE_HOST}/blog/${slug}): ${excerpt}`;
         })

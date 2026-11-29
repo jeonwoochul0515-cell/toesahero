@@ -2,13 +2,58 @@
 // 목적: vite-react-ssg 프리렌더 시점에 글 본문/메타/JSON-LD가 HTML에 직렬화되도록 한다.
 // posts 컬렉션은 보안 규칙상 published 글을 인증 없이 read 가능(sitemap.xml.ts 와 동일 패턴).
 
-import { writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { writeFileSync, mkdirSync, existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_PATH = resolve(__dirname, "../src/generated/posts.ts");
 const PROJECT_ID = process.env.VITE_FIREBASE_PROJECT_ID || "durable-binder-457823-g3";
+
+// 칼럼별 덮어쓰기(src/content/posts/overrides.json — 화면은 src/lib/postSeo.ts가 같은 파일을 쓴다).
+// 프리렌더 글·챗봇 지식·공유 그림 제목에 같은 값을 넣고, RSS·llms.txt용으로 functions/_postOverrides.ts를 만든다.
+const OVERRIDE_DIR = resolve(__dirname, "../src/content/posts");
+const OVERRIDES_FN_PATH = resolve(__dirname, "../functions/_postOverrides.ts");
+
+function loadOverrides() {
+  const raw = JSON.parse(readFileSync(resolve(OVERRIDE_DIR, "overrides.json"), "utf8"));
+  const out = {};
+  for (const [slug, { bodyFile, ...rest }] of Object.entries(raw)) {
+    out[slug] = { ...rest, ...(bodyFile ? { body: readFileSync(resolve(OVERRIDE_DIR, bodyFile), "utf8") } : {}) };
+  }
+  return out;
+}
+const OVERRIDES = loadOverrides();
+
+function applyOverride(p) {
+  const o = OVERRIDES[p.slug];
+  if (!o) return p;
+  return {
+    ...p,
+    title: o.h1 ?? p.title,
+    excerpt: o.excerpt ?? p.excerpt,
+    body: o.body ?? p.body,
+    tags: o.tags ?? p.tags,
+    author: o.author ?? p.author,
+    updatedAt: o.updatedAt ? { seconds: Math.floor(new Date(o.updatedAt).getTime() / 1000), nanoseconds: 0 } : p.updatedAt,
+  };
+}
+
+function writeFunctionOverrides() {
+  const items = Object.fromEntries(
+    Object.entries(OVERRIDES).map(([slug, o]) => [
+      slug,
+      { title: o.h1, excerpt: o.excerpt, body: o.body, tags: o.tags, author: o.author },
+    ])
+  );
+  const src =
+    "// 자동 생성 파일 — 수정 금지. `node scripts/prerender-posts.mjs`(빌드 prebuild)가 src/content/posts/overrides.json으로 만든다.\n" +
+    "// RSS·llms.txt가 Firestore 글 대신 내보낼 칼럼별 덮어쓰기(제목·요약·본문·태그·작성자).\n" +
+    "export const POST_OVERRIDES: Record<string, { title?: string; excerpt?: string; body?: string; tags?: string[]; author?: string }> = " +
+    `${JSON.stringify(items, null, 2)};\n`;
+  writeFileSync(OVERRIDES_FN_PATH, src, "utf8");
+}
+writeFunctionOverrides();
 
 // Firestore REST: status == "published" 글 전체(본문 포함)
 async function fetchPublishedPosts() {
@@ -95,7 +140,7 @@ function writeKnowledge(posts) {
 }
 
 try {
-  const posts = await fetchPublishedPosts();
+  const posts = (await fetchPublishedPosts()).map(applyOverride);
   writeModule(posts);
   writeKnowledge(posts);
   console.log(`[prerender-posts] ${posts.length}개 글 → src/generated/posts.ts + functions/api/_blog-knowledge.ts`);

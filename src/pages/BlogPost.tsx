@@ -14,7 +14,7 @@ import { linkLawArticles } from "../lib/lawLinks";
 import { extractFaqs, faqPageJsonLd } from "../lib/postFaq";
 import { splitPostBody, stripWebtoon } from "../lib/postWebtoon";
 import { WebtoonStrip } from "../components/WebtoonStrip";
-import { POST_SEO_OVERRIDES } from "../lib/postSeo";
+import { POST_SEO_OVERRIDES, applyPostOverride } from "../lib/postSeo";
 
 function fmtDate(ts: PostDoc["publishedAt"]): string {
   if (!ts) return "";
@@ -47,19 +47,7 @@ export function BlogPost() {
 
   // 검색 결과·화면 글을 글별로 덮어쓴다(Firestore 글은 그대로) — src/lib/postSeo.ts
   const seoOverride = livePost ? POST_SEO_OVERRIDES[livePost.slug] : undefined;
-  const post: PostDoc | null =
-    livePost && seoOverride
-      ? {
-          ...livePost,
-          title: seoOverride.h1 ?? livePost.title,
-          excerpt: seoOverride.excerpt ?? livePost.excerpt,
-          body: seoOverride.body ?? livePost.body,
-          author: seoOverride.author ?? livePost.author,
-          updatedAt: seoOverride.updatedAt
-            ? { seconds: Math.floor(new Date(seoOverride.updatedAt).getTime() / 1000), nanoseconds: 0 }
-            : livePost.updatedAt,
-        }
-      : livePost;
+  const post: PostDoc | null = livePost ? applyPostOverride(livePost) : null;
 
   const isoDate = post?.publishedAt
     ? new Date(post.publishedAt.seconds * 1000).toISOString()
