@@ -43,7 +43,7 @@ export const POST_SEO_OVERRIDES: Record<string, PostSeoOverride> = {
       "국선노무사는 노동위원회의 ‘권리구제업무 대리인’ 제도를 흔히 부르는 말로, 월평균임금이 300만 원 미만인 근로자가 부당해고 구제신청이나 차별시정 신청을 할 때 쓸 수 있습니다. 신청방법은 ‘대리인 선임 신청서’에 임금명세서 같은 증빙을 붙여 구제신청서와 함께 관할 지방노동위원회에 내는 것입니다.",
     body: freeLaborAttorneySupport,
     author: UNREVIEWED_AUTHOR,
-    updatedAt: "2026-11-29T00:00:00+09:00",
+    updatedAt: "2026-11-29T12:00:00+09:00",
   },
   // 구글 90일: "퇴사 연차 소진 거부" 6.9위·노출 35, "퇴사 전 연차 소진 거부" 6.0위·5
   "annual-leave-refusal-before-resignation": {
@@ -55,6 +55,6 @@ export const POST_SEO_OVERRIDES: Record<string, PostSeoOverride> = {
       "회사가 퇴사 연차 소진을 거부해도 남은 연차가 그냥 사라지는 것은 아닙니다. 상시 5명 이상 사업장이라면 쓰지 못하고 퇴직한 연차는 미사용 연차수당으로 청구할 수 있고(대법원 2005. 5. 27. 선고 2003다48549 판결), 수당은 퇴직한 때부터 14일 안에 정산하는 것이 원칙입니다(근로기준법 제36조).",
     body: annualLeaveRefusal,
     author: UNREVIEWED_AUTHOR,
-    updatedAt: "2026-11-29T00:00:00+09:00",
+    updatedAt: "2026-11-29T12:00:00+09:00",
   },
 };
