@@ -4,6 +4,7 @@ import { usePageMeta } from "./hooks/usePageMeta";
 import { useReveal } from "./hooks/useReveal";
 import { Hero } from "./components/Hero";
 import { Marquee } from "./components/Marquee";
+import { CaseToons } from "./components/CaseToons";
 import { StatsBand } from "./components/StatsBand";
 import { Situations, type TierId } from "./components/Situations";
 import { MoreTools } from "./components/MoreTools";
@@ -65,6 +66,8 @@ export function Home() {
       <Nav openChat={openChat} />
       <Hero openChat={openChat} />
       <Marquee />
+      {/* 2026-11-30 대표 지시 — 첫 화면 바로 아래에 의뢰인 사례 웹툰 7편(재구성)을 둔다 */}
+      <CaseToons openChat={openChat} />
       <StatsBand />
       {/* 홈 줄이기 A안(2026-09-25) — 첫 화면 → 상황 고르기 → 요금 → 진행·비교 → 변호사 → 걱정 3개.
           계약서 조항 점검은 /contract-check, 놓친 돈 체크는 /calc로 옮기고 여기엔 링크만 둔다.
