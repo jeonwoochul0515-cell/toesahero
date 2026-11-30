@@ -15,12 +15,12 @@ const OUT_PATH = resolve(ROOT, "functions/_staticLastmod.ts");
 // 화면 주소 → 그 화면의 내용을 정하는 소스. 머리글·바닥글처럼 모든 화면에 붙는 공통 틀은 넣지 않는다.
 const HOME_SECTIONS = [
   "Hero", "Marquee", "StatsBand", "Situations", "MoreTools", "Process",
-  "Compare", "Lawyer", "Assurance", "Pricing", "Reviews",
+  "Compare", "Lawyer", "Assurance", "Pricing", "Reviews", "CaseToons",
 ].map((c) => `src/components/${c}.tsx`);
 const SEGMENT = ["src/pages/SegmentLandingPage.tsx", "src/config/payment.ts"];
 
 const SOURCES = {
-  "/": ["src/Home.tsx", ...HOME_SECTIONS],
+  "/": ["src/Home.tsx", "src/content/caseToons.ts", ...HOME_SECTIONS],
   "/calc": ["src/pages/CalcPage.tsx", "src/config/payment.ts"],
   "/unemployment-calc": ["src/pages/UnemploymentCalcPage.tsx"],
   "/resignation-letter": ["src/pages/ResignationLetterPage.tsx"],

@@ -4579,8 +4579,6 @@ body[data-mascot="false"] .mascot {
   overflow-wrap: anywhere;
 }
 .ct-side {
-  position: sticky;
-  top: 90px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -4618,11 +4616,11 @@ body[data-mascot="false"] .mascot {
   color: var(--ink-2);
   word-break: keep-all;
 }
-.ct-warn {
-  margin: 12px 0 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--muted);
+.ct-ep-head .ct-warn {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
 }
 .ct-cta {
   display: flex;
@@ -4654,10 +4652,24 @@ body[data-mascot="false"] .mascot {
 }
 .ct-foot {
   margin: 28px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.6;
   word-break: keep-all;
+}
+/* 오른쪽 칸은 화면 높이가 넉넉할 때만 따라 내려온다(낮은 노트북에서 아래 단추가 잘리지 않게) */
+@media (min-width: 901px) and (min-height: 760px) {
+  .ct-side {
+    position: sticky;
+    top: 90px;
+  }
+}
+.ct-ep-head h3:focus {
+  outline: none;
+}
+.ct-ep-head h3:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 4px;
 }
 @media (min-width: 901px) {
   .ct-tabs {

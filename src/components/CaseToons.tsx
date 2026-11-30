@@ -1,6 +1,6 @@
 // 홈 ‘사례로 보는 퇴사히어로’ — 의뢰인 사례를 섞어 다시 구성한 웹툰 7편을 골라 보고, 편마다 상담·진단 단추로 잇는 구역(2026-11-30)
 // 그림(public/cases/*.webp)에는 글자가 없고, 대사·자막은 이 구성 요소가 HTML 글자로 얹는다(생성 그림 속 한글이 깨지기 쉬워서).
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { CASE_TOONS, type Bubble, type CasePanel } from "../content/caseToons";
 import { Mascot } from "./Mascot";
 import { Icon } from "./Icon";
@@ -46,12 +46,45 @@ function PanelView({ p, src }: { p: CasePanel; src: string }) {
 export function CaseToons({ openChat }: Props) {
   const [idx, setIdx] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLHeadingElement>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  // '다음 사례'로 넘어갔을 때만 새 편 제목으로 포커스를 옮긴다(탭을 직접 누른 경우는 탭에 둔다)
+  const focusHead = useRef(false);
   const ep = CASE_TOONS[idx];
   const next = (idx + 1) % CASE_TOONS.length;
 
+  useEffect(() => {
+    // 휴대폰에서 탭 줄이 가로로 넘칠 때 고른 탭이 보이게 한다(세로 스크롤은 건드리지 않음)
+    const list = listRef.current;
+    const tab = tabRefs.current[idx];
+    if (list && tab && list.scrollWidth > list.clientWidth) list.scrollLeft = Math.max(0, tab.offsetLeft - 16);
+    if (focusHead.current) {
+      focusHead.current = false;
+      headRef.current?.focus({ preventScroll: true });
+    }
+  }, [idx]);
+
   const goNext = () => {
+    focusHead.current = true;
     setIdx(next);
-    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    topRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+
+  // 탭 키보드 조작 — 화살표·Home·End로 옮기고, 고른 탭만 Tab 순서에 둔다
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const n = CASE_TOONS.length;
+    const to =
+      e.key === "ArrowRight" ? (idx + 1) % n
+      : e.key === "ArrowLeft" ? (idx - 1 + n) % n
+      : e.key === "Home" ? 0
+      : e.key === "End" ? n - 1
+      : null;
+    if (to === null) return;
+    e.preventDefault();
+    setIdx(to);
+    tabRefs.current[to]?.focus();
   };
 
   return (
@@ -62,15 +95,15 @@ export function CaseToons({ openChat }: Props) {
           <h2 className="h2">
             이런 상황에서 사무소는
             <br />
-            <span className="mark-hl">이렇게 움직였습니다</span>
+            <span className="mark-hl">이렇게 움직입니다</span>
           </h2>
           <p className="lead">
-            실제 상담 사례 여러 건을 섞어 다시 구성한 웹툰입니다. 이름·회사·업종·지역은 바꾸거나 뺐고, 그림 속 인물은
-            연출입니다.
+            실제 상담 사례 여러 건을 섞어 다시 구성한 웹툰입니다. 이름·회사·업종·지역은 바꾸거나 뺐고, 대사와 장면도 바꿔
+            썼습니다. 그림 속 인물은 연출입니다.
           </p>
         </div>
 
-        <div className="ct-tabs" role="tablist" aria-label="사례 웹툰 고르기">
+        <div className="ct-tabs" role="tablist" aria-label="사례 웹툰 고르기" ref={listRef} onKeyDown={onTabKey}>
           {CASE_TOONS.map((t, i) => (
             <button
               key={t.id}
@@ -78,6 +111,10 @@ export function CaseToons({ openChat }: Props) {
               role="tab"
               id={`ct-tab-${t.id}`}
               aria-selected={i === idx}
+              tabIndex={i === idx ? 0 : -1}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
               aria-controls="ct-episode"
               className={`ct-tab${i === idx ? " on" : ""}`}
               onClick={() => setIdx(i)}
@@ -98,8 +135,11 @@ export function CaseToons({ openChat }: Props) {
           <div className="ct-strip">
             <div className="ct-ep-head">
               <span className="ct-ep-n">사례 {idx + 1}</span>
-              <h3>{ep.title}</h3>
+              <h3 tabIndex={-1} ref={headRef}>
+                {ep.title}
+              </h3>
               <p>{ep.summary}</p>
+              <p className="ct-warn">사안마다 사실관계가 달라 진행과 결과도 다릅니다.</p>
             </div>
             {ep.panels.map((p, i) => (
               <PanelView key={`${ep.id}-${i}`} p={p} src={`/cases/${ep.id}-${i + 1}.webp`} />
@@ -115,7 +155,6 @@ export function CaseToons({ openChat }: Props) {
                 ))}
               </ol>
               {ep.lawNote && <p className="ct-law">{ep.lawNote}</p>}
-              <p className="ct-warn">사안마다 사실관계가 달라 진행과 결과도 다릅니다.</p>
             </div>
             <div className="ct-cta">
               <button type="button" className="btn primary" onClick={openChat}>
@@ -137,8 +176,8 @@ export function CaseToons({ openChat }: Props) {
         </div>
 
         <p className="ct-foot">
-          여러 실제 상담을 바탕으로 다시 구성한 이야기로, 특정 의뢰인의 사건이 아닙니다. 광고책임변호사 김창희 · 법률사무소
-          청송law
+          여러 실제 상담을 바탕으로 다시 구성한 이야기로, 특정 의뢰인의 사건이 아닙니다. 법률사무소 청송law 담당변호사
+          김창희
         </p>
       </div>
     </section>
