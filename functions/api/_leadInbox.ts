@@ -2,6 +2,8 @@
 // 규칙: ~/.claude/reference/lead-sms-rule.md §3. 응답 alert가 queued·skipped면 사이트는 알림을 보내지 않는다.
 // off·오류·8초 초과·비정상 응답이면 호출부가 종전 알림톡을 그대로 보낸다(접수 누락 방지).
 
+import { attrQuery } from "./_attr";
+
 export const LEAD_INBOX_URL = "https://lead-inbox.jeonwoochul0515.workers.dev/api/lead";
 
 export type LeadInboxResult = {
@@ -36,7 +38,8 @@ export async function postLead(
   }
 }
 
-// attribution.js가 저장한 첫 방문 정보에서 실제 검색어와 첫 방문 시각을 꺼낸다.
+// attribution.js가 저장한 방문 기록에서 실제 검색어와 첫 방문 시각을 꺼낸다.
+// 검색어는 다른 사이트와 같게 이번 방문 → 마지막 방문(접수 30일 안일 때만) → 첫 방문 순이다(2026-12-04, 예전엔 첫 방문만).
 export function attrFields(raw: unknown): { query: string; firstVisit: string } {
   let attr: Record<string, Record<string, unknown>> | null = null;
   try {
@@ -47,7 +50,7 @@ export function attrFields(raw: unknown): { query: string; firstVisit: string } 
   const first = (attr && typeof attr === "object" && (attr.first || attr.current)) || {};
   const s = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   return {
-    query: s(first.n_query, 80) || s(first.utm_term, 80),
+    query: attrQuery(attr),
     firstVisit: toKst(s(first.at, 16)),
   };
 }

@@ -191,4 +191,15 @@ describe("attrFields", () => {
     expect(attrFields(null)).toEqual({ query: "", firstVisit: "" });
     expect(attrFields("{bad")).toEqual({ query: "", firstVisit: "" });
   });
+  // 2026-12-04 — 다른 사이트와 같게 이번 방문 → 마지막 방문(접수 30일 안) → 첫 방문 순. attrFields는 지금을 접수 시각으로 본다.
+  it("검색어는 이번 → 마지막(30일 안) → 첫 방문 순", () => {
+    const atAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 16).replace("T", " ");
+    const first = { n_query: "처음", at: "2026-09-24 01:05" };
+    expect(attrFields({ first, current: { n_query: "이번" }, last: { n_query: "마지막", at: atAgo(0) } }).query).toBe("이번");
+    expect(attrFields({ first, current: {}, last: { n_query: "마지막", at: atAgo(29) } }).query).toBe("마지막");
+    expect(attrFields({ first, current: {}, last: { n_query: "마지막", at: atAgo(31) } }).query).toBe("처음");
+    expect(attrFields({ first, current: {}, last: { n_query: "마지막" } }).query).toBe("처음");
+    // 첫 방문 시각은 종전처럼 첫 방문 기록에서 읽는다
+    expect(attrFields({ first, last: { n_query: "마지막", at: atAgo(0) } }).firstVisit).toBe("2026-09-24 10:05");
+  });
 });

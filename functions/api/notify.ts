@@ -5,6 +5,7 @@
 
 import { sendAlimtalk, KAKAO_TPL, type NotifyEnv } from "./_notify";
 import { postLead, attrFields, visitNoOf } from "./_leadInbox";
+import { summarizeAttr } from "./_attr";
 import { clientIp, overLimit, sameSiteOrigin } from "./_guard";
 import type { FirestoreEnv } from "./_firestore";
 
@@ -299,54 +300,3 @@ function json(body: unknown, status = 200) {
     },
   });
 }
-
-// 구글 광고 클릭 표시 — 자동 태그(gclid), 아이폰 앱·웹(gbraid·wbraid), 구글이 붙이는 광고 출처(gad_source·gad_campaignid),
-// 또는 손으로 단 utm(google + cpc). 하나라도 있으면 구글 광고로 센다.
-function isGoogleAd(a: Record<string, string>): boolean {
-  if (a.gclid || a.gbraid || a.wbraid || a.gad_source || a.gad_campaignid) return true
-  return /google/i.test(a.utm_source || '') && /^(cpc|ppc|paid)/i.test(a.utm_medium || '')
-}
-
-// 유입 경로(attribution.js가 저장한 첫 방문 정보)를 문자용 한 줄로 요약한다.
-// 광고 클릭이면 실제 검색어(n_query)와 입찰 키워드(n_keyword)가 가장 중요한 정보다.
-function summarizeAttr(raw: unknown): string {
-  const clip = (s: unknown, n: number) => String(s ?? '').trim().slice(0, n)
-  let attr: Record<string, Record<string, string>> | null = null
-  try {
-    attr = typeof raw === 'string' ? JSON.parse(raw) : (raw as typeof attr)
-  } catch {
-    return '기록 없음'
-  }
-  if (!attr || typeof attr !== 'object') return '기록 없음'
-  const a = attr.first || attr.current || {}
-  const parts: string[] = []
-
-  if (a.n_query) parts.push(`검색어 "${clip(a.n_query, 40)}"`)
-  if (a.n_keyword) parts.push(`광고키워드 "${clip(a.n_keyword, 40)}"`)
-  if (a.utm_campaign) parts.push(`캠페인 ${clip(a.utm_campaign, 30)}`)
-
-  // 구글 광고 클릭은 리퍼러가 자연 검색과 똑같이 google.com이라, 클릭 표시로 먼저 가른다(2026-12-03).
-  if (isGoogleAd(a)) {
-    parts.unshift('구글 광고')
-  } else if (!parts.length) {
-    const ref = clip(a.ref, 120)
-    if (!ref) parts.push('직접 방문 또는 즐겨찾기')
-    else if (/naver/i.test(ref)) parts.push('네이버 (검색·블로그 등)')
-    else if (/google/i.test(ref)) parts.push('구글 검색')
-    else if (/daum|kakao/i.test(ref)) parts.push('다음·카카오')
-    else if (/chatgpt|perplexity|claude|gemini|copilot/i.test(ref)) parts.push('AI 검색')
-    else parts.push(ref)
-  } else if (a.utm_source || a.n_media) {
-    parts.unshift(clip(a.utm_source || a.n_media, 20) + ' 광고')
-  }
-
-  if (a.landing) parts.push(`처음 본 페이지 ${clip(a.landing, 60)}`)
-  if (a.at) parts.push(`최초 방문 ${clip(a.at, 20)}`)
-
-  const cur = attr.current || {}
-  if (a.at && cur.at && a.at.slice(0, 10) !== cur.at.slice(0, 10)) {
-    parts.push('※ 다른 날 다시 방문해 신청')
-  }
-  return parts.join(' · ')
-}
-
