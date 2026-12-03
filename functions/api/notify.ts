@@ -300,6 +300,13 @@ function json(body: unknown, status = 200) {
   });
 }
 
+// 구글 광고 클릭 표시 — 자동 태그(gclid), 아이폰 앱·웹(gbraid·wbraid), 구글이 붙이는 광고 출처(gad_source·gad_campaignid),
+// 또는 손으로 단 utm(google + cpc). 하나라도 있으면 구글 광고로 센다.
+function isGoogleAd(a: Record<string, string>): boolean {
+  if (a.gclid || a.gbraid || a.wbraid || a.gad_source || a.gad_campaignid) return true
+  return /google/i.test(a.utm_source || '') && /^(cpc|ppc|paid)/i.test(a.utm_medium || '')
+}
+
 // 유입 경로(attribution.js가 저장한 첫 방문 정보)를 문자용 한 줄로 요약한다.
 // 광고 클릭이면 실제 검색어(n_query)와 입찰 키워드(n_keyword)가 가장 중요한 정보다.
 function summarizeAttr(raw: unknown): string {
@@ -318,7 +325,10 @@ function summarizeAttr(raw: unknown): string {
   if (a.n_keyword) parts.push(`광고키워드 "${clip(a.n_keyword, 40)}"`)
   if (a.utm_campaign) parts.push(`캠페인 ${clip(a.utm_campaign, 30)}`)
 
-  if (!parts.length) {
+  // 구글 광고 클릭은 리퍼러가 자연 검색과 똑같이 google.com이라, 클릭 표시로 먼저 가른다(2026-12-03).
+  if (isGoogleAd(a)) {
+    parts.unshift('구글 광고')
+  } else if (!parts.length) {
     const ref = clip(a.ref, 120)
     if (!ref) parts.push('직접 방문 또는 즐겨찾기')
     else if (/naver/i.test(ref)) parts.push('네이버 (검색·블로그 등)')

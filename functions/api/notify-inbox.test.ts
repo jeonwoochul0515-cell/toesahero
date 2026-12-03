@@ -165,6 +165,26 @@ describe("대화 보고(chatlog) → 같은 건 갱신", () => {
   });
 });
 
+describe("유입경로(source) — 구글 광고를 자연 검색과 가른다", () => {
+  const G = "https://www.google.com/";
+  const cases: [string, Record<string, string>, string][] = [
+    ["gclid가 있으면 구글 광고", { gclid: "Cj0KCQ", ref: G, landing: "/?gclid=Cj0KCQ" }, "구글 광고 · 처음 본 페이지 /?gclid=Cj0KCQ"],
+    ["아이폰 gbraid만 있어도 구글 광고", { gbraid: "0AAAAA", ref: G }, "구글 광고"],
+    ["gad_source만 있어도 구글 광고", { gad_source: "1", ref: G }, "구글 광고"],
+    ["utm google·cpc도 구글 광고(캠페인 함께)", { utm_source: "google", utm_medium: "cpc", utm_campaign: "retire" }, "구글 광고 · 캠페인 retire"],
+    ["클릭 표시 없이 google.com에서 오면 구글 검색", { ref: G }, "구글 검색"],
+    ["네이버 광고는 종전 모양 그대로", { n_media: "8753", n_query: "실업급여조건", n_keyword: "실업급여조건" }, '8753 광고 · 검색어 "실업급여조건" · 광고키워드 "실업급여조건"'],
+    ["리퍼러도 광고 표시도 없으면 직접 방문", {}, "직접 방문 또는 즐겨찾기"],
+  ];
+  for (const [label, first, want] of cases) {
+    it(label, async () => {
+      const calls = stubFetch(reply({ ok: true, id: 1, alert: "queued" }));
+      await call({ ...INTAKE, attr: { first } });
+      expect(calls.inbox[0].source).toBe(want);
+    });
+  }
+});
+
 describe("attrFields", () => {
   it("검색어가 없으면 utm_term, 기록이 없으면 빈 값", () => {
     expect(attrFields({ first: { utm_term: "실업급여" } }).query).toBe("실업급여");

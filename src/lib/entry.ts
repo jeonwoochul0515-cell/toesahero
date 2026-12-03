@@ -41,7 +41,8 @@ function detect(): Entry {
   const utm = (a.utm_source || "").toLowerCase();
   if (a.fbclid || /insta|facebook|meta|^ig$|^fb$/.test(utm))
     return { kind: "sns", via: /insta|^ig$/.test(utm) ? "인스타그램" : "SNS" };
-  if (a.gclid) return { kind: "search", via: "구글" };
+  // 구글 광고 클릭(자동 태그·아이폰 표시·광고 출처) — 자연 검색과 가른다
+  if (a.gclid || a.gbraid || a.wbraid || a.gad_source) return { kind: "ad", via: "구글" };
 
   const host = (() => {
     try {
