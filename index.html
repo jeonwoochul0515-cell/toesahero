@@ -10,13 +10,14 @@
       }
       gtag("js", new Date());
       // 전자계약 토큰이 든 주소(/sign/<토큰>, /admin/esign/<토큰>/print)는 토큰을 분석 도구에 넘기지 않는다
-      gtag(
-        "config",
-        "G-BYBWCGYRT4",
-        /^\/(sign|admin\/esign)\//.test(location.pathname)
-          ? { page_location: location.origin + location.pathname.replace(/[A-Za-z0-9_-]{43}/, "-") }
-          : {}
-      );
+      var safeLoc = /^\/(sign|admin\/esign)\//.test(location.pathname)
+        ? { page_location: location.origin + location.pathname.replace(/[A-Za-z0-9_-]{43}/, "-") }
+        : {};
+      gtag("config", "G-BYBWCGYRT4", safeLoc);
+      // 구글 광고 전환 추적(맞춤 광고 신호 끔). 관리자 화면(/admin)에는 넣지 않는다.
+      if (!/^\/admin(\/|$)/.test(location.pathname)) {
+        gtag("config", "AW-18616721812", Object.assign({ allow_ad_personalization_signals: false }, safeLoc));
+      }
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

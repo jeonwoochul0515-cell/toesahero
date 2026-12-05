@@ -14,12 +14,20 @@ export const NAVER_CONV = {
   kakao: "custom002", // 카카오톡 채널 클릭
 } as const;
 
+// 구글 광고 전환(AW-18616721812) — 네이버 전환과 같은 자리에서 같이 보낸다. 성함·연락처·금액은 싣지 않는다.
+const GOOGLE_ADS_CONV: Record<string, string> = {
+  [NAVER_CONV.lead]: "AW-18616721812/MYp2CN_oisYdEJTDkq1F", // 상담 접수
+  [NAVER_CONV.call]: "AW-18616721812/N1dCCOLoisYdEJTDkq1F", // 전화 클릭
+  [NAVER_CONV.kakao]: "AW-18616721812/5H0QCOXoisYdEJTDkq1F", // 카톡 클릭
+};
+
 type Wcs = { inflow: (domain: string) => void; trans: (conv: { type: string }) => void };
 declare global {
   interface Window {
     wcs?: Wcs;
     wcs_add?: Record<string, string>;
     wcs_do?: () => void;
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
@@ -75,6 +83,15 @@ export async function naverPageView(): Promise<void> {
 
 /** 전환 1건. 상담 접수는 성공 응답을 받은 뒤에만 부른다. */
 export async function naverConversion(type: string): Promise<void> {
+  // 구글은 네이버 스크립트 불러오기와 상관없이 보낸다. 관리자·서명(토큰 주소) 화면에서는 보내지 않는다.
+  const sendTo = GOOGLE_ADS_CONV[type];
+  if (sendTo && typeof window !== "undefined" && !/^\/(admin|sign)(\/|$)/.test(window.location.pathname)) {
+    try {
+      window.gtag?.("event", "conversion", { send_to: sendTo });
+    } catch {
+      /* 전환 전송 실패가 접수 완료 안내를 막아서는 안 된다 */
+    }
+  }
   if (!(await load())) return;
   try {
     window.wcs?.trans({ type });
