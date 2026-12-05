@@ -83,9 +83,9 @@ export async function naverPageView(): Promise<void> {
 
 /** 전환 1건. 상담 접수는 성공 응답을 받은 뒤에만 부른다. */
 export async function naverConversion(type: string): Promise<void> {
-  // 구글은 네이버 스크립트 불러오기와 상관없이 보낸다. 관리자·서명·결제 화면(주소에 토큰·결제 키)에서는 보내지 않는다(index.html과 같은 조건).
+  // 구글은 네이버 스크립트 불러오기와 상관없이 보낸다. 관리자·서명·결제·위임장 서명·내 사건 화면에서는 보내지 않는다(index.html과 같은 조건).
   const sendTo = GOOGLE_ADS_CONV[type];
-  if (sendTo && typeof window !== "undefined" && !/^\/(admin|sign|checkout)(\/|$)/.test(window.location.pathname)) {
+  if (sendTo && typeof window !== "undefined" && !/^\/(admin|sign|checkout|delegation|my)(\/|$)/.test(window.location.pathname)) {
     try {
       window.gtag?.("event", "conversion", { send_to: sendTo });
     } catch {
